@@ -1,0 +1,89 @@
+class Product:
+    def __init__(self, type, name, price):
+        self.type = type
+        self.name = name
+        self.price = price
+
+class ProductStore:
+    def __init__(self):
+        self.products = {}   # колекція продуктів
+        self.income = 0      # дохід магазину
+        self.markup = 0.3    # націнка 30%
+
+    def add(self, product, amount):
+        if amount <= 0:
+            raise ValueError("Amount must be positive")
+
+        sell_price = product.price * (1 + self.markup)
+
+        if product.name in self.products:
+            self.products[product.name]["quantity"] += amount
+        else:
+            self.products[product.name] = {
+                "product": product,
+                "quantity": amount,
+                "sell_price": sell_price
+            }
+
+    def set_discount(self, identifier, percent, identifier_type='name'):
+        if percent <= 0 or percent >= 100:
+            raise ValueError("Invalid discount percent")
+
+        found = False
+
+        for item in self.products.values():
+            product = item["product"]
+
+            if identifier_type == 'name' and product.name == identifier:
+                item["sell_price"] *= (1 - percent / 100)
+                found = True
+
+            elif identifier_type == 'type' and product.type == identifier:
+                item["sell_price"] *= (1 - percent / 100)
+                found = True
+
+        if not found:
+            raise ValueError("No products found for discount")
+
+    def sell_product(self, product_name, amount):
+        if product_name not in self.products:
+            raise ValueError("Product not found")
+
+        if amount <= 0:
+            raise ValueError("Amount must be positive")
+
+        item = self.products[product_name]
+
+        if item["quantity"] < amount:
+            raise ValueError("Not enough products in stock")
+
+        item["quantity"] -= amount
+        self.income += item["sell_price"] * amount
+
+    def get_income(self):
+        return self.income
+
+    def get_all_products(self):
+        return self.products
+
+
+    def get_product_info(self, product_name):
+        if product_name not in self.products:
+            raise ValueError("Product not found")
+
+        item = self.products[product_name]
+        return (item["product"].name, item["quantity"])
+
+
+p = Product('Sport', 'Football T-Shirt', 100)
+p2 = Product('Food', 'Ramen', 1.5)
+
+s = ProductStore()
+
+s.add(p, 10)
+s.add(p2, 300)
+
+s.sell_product('Ramen', 10)
+
+assert s.get_product_info('Ramen') == ('Ramen', 290)
+
